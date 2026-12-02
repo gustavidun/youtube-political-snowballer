@@ -1,3 +1,4 @@
+from pathlib import Path
 import polars as pl
 
 from config import VIDEO_IDS_PATH
@@ -6,10 +7,10 @@ from models import Video
 
 logger = setup_logger("Database")
 
-def get_participant_vids(p_id : str, n = 500, random:bool=False):
-    logger.info(f"Fetching {n} videos for participant {p_id}")
+def get_participant_vids(p_id : str, n = 500, random:bool=False, video_ids_path: str | Path = VIDEO_IDS_PATH):
+    logger.info(f"Fetching {n} videos for participant {p_id} from {video_ids_path}")
     query = (
-        pl.scan_parquet(VIDEO_IDS_PATH)
+        pl.scan_parquet(video_ids_path)
         .filter(pl.col("ideology") == p_id)
     )
     if random:

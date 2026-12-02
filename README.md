@@ -77,6 +77,7 @@ python -m batch_run --n 45 --train 100 --drift 200 --headless
 | `--drift` | `int` | `200` | Number of recommendation hops during the drift phase |
 | `--headless` | `bool` | `True` | Run Chrome in headless mode (`True`/`False`) |
 | `--debug` | `flag` | `False` | Enable verbose debug logging |
+| `--video-ids-path` | `path` | `data/video_ids.parquet` | Path to the seed video IDs parquet file |
 
 ### Docker Execution
 

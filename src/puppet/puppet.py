@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 from typing import Literal
 import pandas as pd
 import random
@@ -17,13 +18,14 @@ PuppetState = Literal["init", "training", "drifting", "closed"]
 LANGUAGES = [Language.ENGLISH, Language.FRENCH, Language.GERMAN, Language.SPANISH, Language.DANISH, Language.SWEDISH]
 
 class YTPuppet():
-    def __init__(self, id : str, cond : Literal["left", "center", "right", "anti-system"], headless : bool = True, train_depth = 100, drift_depth = 200, wt = 30, logger_level=logging.DEBUG, language_target : Language = Language.DANISH):
+    def __init__(self, id : str, cond : Literal["left", "center", "right", "anti-system"], headless : bool = True, train_depth = 100, drift_depth = 200, wt = 30, logger_level=logging.DEBUG, language_target : Language = Language.DANISH, video_ids_path : str | Path = config.VIDEO_IDS_PATH):
         self.ID = id
         self.cond = cond
 
         self.train_depth = train_depth
         self.drift_depth = drift_depth
         self.wt = wt
+        self.video_ids_path = video_ids_path
 
         self.cur_state : PuppetState = "init"
         self.history : list[Watch] = []
@@ -127,7 +129,8 @@ class YTPuppet():
         train_vids = get_participant_vids(
             p_id=self.cond,
             n=self.train_depth,
-            random=True
+            random=True,
+            video_ids_path=self.video_ids_path,
         )
 
         self.logger.debug(f"TRAIN DEPTH: {self.train_depth}")
@@ -151,7 +154,7 @@ class YTPuppet():
             except:
                 recs = await self._get_homepage_recs(driver, 0)
             if i == retries_init - 1:
-                next_vid = get_participant_vids(self.cond, 1, random=False)[0]
+                next_vid = get_participant_vids(self.cond, 1, random=False, video_ids_path=self.video_ids_path)[0]
             
         for i in range(1, self.drift_depth + 1):
             try:
@@ -168,7 +171,7 @@ class YTPuppet():
                 except:
                     recs = await self._get_homepage_recs(driver, 0)
                 if i == retries_vid - 1:
-                    next_vid = get_participant_vids(self.cond, 1, random=False)[0]
+                    next_vid = get_participant_vids(self.cond, 1, random=False, video_ids_path=self.video_ids_path)[0]
                     self.logger.warning(f"Failed to load recommendations {retries_vid} times. Fetching seed video instead: {next_vid.id}")
 
     async def serialize(self):

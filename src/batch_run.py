@@ -1,7 +1,9 @@
 import asyncio
 import argparse
+from pathlib import Path
 
 import logging
+import config
 from puppet import YTPuppet
 import shortuuid
 
@@ -13,6 +15,7 @@ parser.add_argument("--train", type=int, default=100)
 parser.add_argument("--drift", type=int, default=200)
 parser.add_argument("--headless", type=bool, default=True)
 parser.add_argument("--debug", action=argparse.BooleanOptionalAction, default=False)
+parser.add_argument("--video-ids-path", type=Path, default=config.VIDEO_IDS_PATH)
 args = parser.parse_args()
 
 N = args.n
@@ -20,6 +23,7 @@ TRAIN = args.train
 DRIFT = args.drift
 HEADLESS = args.headless
 LOGGER = args.debug
+VIDEO_IDS_PATH = args.video_ids_path
 
 CONDS = ["left", "center", "right", "anti-system"]
 
@@ -47,7 +51,8 @@ async def main():
                 drift_depth=DRIFT,
                 cond=random.choice(CONDS),
                 headless=HEADLESS,
-                logger_level=logging.DEBUG if LOGGER else logging.INFO
+                logger_level=logging.DEBUG if LOGGER else logging.INFO,
+                video_ids_path=VIDEO_IDS_PATH,
             )
         )
 
